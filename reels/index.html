@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#111214;--ink:#f1f0ec;--mute:#a3a5ac;--line:#2b2c31;--acc:#ff4a1c;--hd:'Space Grotesk',system-ui,sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* header */
+header{position:fixed;z-index:4;top:0;left:0;right:0;padding:calc(var(--top) + 6px) 8px 6px 14px;display:flex;align-items:center;gap:4px;background:linear-gradient(#000c,#0000)}
+header h1{font-size:19px;margin-right:auto}
+header h1 b{color:var(--acc)}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{border:0;background:none;height:38px;padding:0 10px;border-radius:19px;font-size:14px;font-weight:600;color:#ddd;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ink);color:#000}
+nav .n{font-size:12px;opacity:.7;margin-left:3px}
+main>section{position:fixed;inset:0;overflow-y:auto}
+main>section[hidden]{display:none}
+
+/* reel */
+#feed{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.card{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.media{position:absolute;inset:0;display:grid;place-items:center}
+.media .blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45);transform:scale(1.1)}
+.media img,.media video{position:relative;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.media iframe{position:relative;width:100%;aspect-ratio:16/9;border:0}
+.media .count{position:absolute;top:calc(var(--top) + 58px);right:12px;background:#0009;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.snd{position:absolute;top:calc(var(--top) + 58px);left:12px;background:#0009;border:0;height:34px;padding:0 12px;border-radius:17px;font-size:13px;font-weight:600}
+.textfield{position:absolute;inset:0;padding:calc(var(--top) + 80px) 22px 0;display:flex;flex-direction:column;background-image:repeating-linear-gradient(135deg,#ffffff10 0 2px,transparent 2px 22px)}
+.textfield .big{font-family:var(--hd);font-weight:700;font-size:clamp(28px,8vw,46px);line-height:1.04;letter-spacing:-.01em;color:#fff;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.shade{position:absolute;left:0;right:0;bottom:0;padding:70px 76px calc(var(--bot) + 18px) 16px;background:linear-gradient(#0000,#000d 45%,#000f)}
+.shade .src{font-size:13px;font-weight:600;color:#ddd;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.shade .src i{font-style:normal;background:#ffffff22;padding:2px 8px;border-radius:10px}
+.shade h2{font-size:19px;margin:6px 0 4px;font-family:Inter,system-ui,sans-serif;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.shade p{margin:0;font-size:14px;color:#cfd0d4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.full .shade h2,.card.full .shade p{-webkit-line-clamp:unset;display:block}
+.card.full .shade{max-height:70%;overflow-y:auto}
+.why{margin-top:8px;font-size:13px;font-weight:500;color:#fff;display:flex;gap:7px;align-items:baseline}
+.why::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.rail{position:absolute;right:10px;bottom:calc(var(--bot) + 22px);display:grid;gap:14px;justify-items:center}
+.rail button,.rail a{width:52px;height:52px;border-radius:26px;border:0;background:#ffffff26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;text-decoration:none}
+.rail span{display:block;font-size:11px;font-weight:600;text-align:center;margin-top:3px}
+.rail svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rail [aria-pressed=true].more{background:var(--acc)}
+.rail [aria-pressed=true].less{background:#fff}.rail [aria-pressed=true].less svg{stroke:#000}
+.menu{position:absolute;right:72px;bottom:calc(var(--bot) + 22px);display:none;gap:8px;flex-direction:column;align-items:end}
+.menu.on{display:flex}
+.menu button{height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#000;font-weight:600;font-size:14px}
+.plain{display:grid;place-items:center;text-align:center;padding:24px;background:var(--card)}
+.plain .in{max-width:460px;display:grid;gap:14px}
+.plain h2{font-size:clamp(28px,8vw,40px)}
+.plain p{margin:0;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:none;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{color:#fff;border-color:transparent}
+.btn{height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--ink);color:#000;font-weight:600;font-size:16px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:calc(var(--top) + 60px);transform:translateX(-50%);background:var(--ink);color:#000;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+
+/* panes */
+.pane{max-width:760px;margin:0 auto;padding:calc(var(--top) + 70px) 16px calc(var(--bot) + 60px);background:var(--bg);min-height:100%}
+.pane h2{font-size:30px;margin-bottom:6px}
+.pane h3{font-size:20px;margin:28px 0 10px}
+.lede{color:var(--mute);margin:0 0 14px}
+.fi,.si{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:5px}
+.fi .rs{display:flex;gap:6px;flex-wrap:wrap}
+.fi .r{font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:#ff4a1c2a;color:#ff8a66}
+.fi .t{font-weight:600}
+.s{font-size:13px;color:var(--mute)}
+.fi button,.si button,.add button{justify-self:start;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px}
+.si{grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px}
+.si input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.si .ok{color:#6fd39a}.si .bad{color:#ff8a66}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
+.add input,.add select{height:44px;border-radius:10px;border:1px solid var(--line);background:#16171a;padding:0 10px;font-size:16px}
+.add input{grid-column:span 2}
+.ctl{display:grid;gap:4px;margin:14px 0}
+.ctl label{display:flex;justify-content:space-between;font-weight:600}
+.ctl label span{font-weight:400;color:var(--mute)}
+.ctl small{color:var(--mute)}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.gb{display:grid;grid-template-columns:8.5em 1fr;gap:4px 10px;align-items:center;margin:6px 0;font-size:14px}
+.bars{display:grid;gap:3px}
+.bar{height:9px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;left:50%;border-radius:5px}
+.key{font-size:13px;color:var(--mute);display:flex;gap:14px;margin-bottom:6px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:20px;padding:0 4px 0 12px;height:40px;font-size:14px}
+.tag button{border:0;background:none;width:32px;height:32px;border-radius:16px;font-size:16px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border-top:3px solid var(--ink);padding-top:6px}
+.stats b{display:block;font-family:var(--hd);font-size:28px}
+.stats span{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reels<b>.</b></h1>
+  <nav role="tablist">
+    <button role="tab" id="t-feed" aria-selected="true">Feed</button>
+    <button role="tab" id="t-filtered" aria-selected="false">Filtered<span class="n" id="fcount"></span></button>
+    <button role="tab" id="t-learned" aria-selected="false">Learned</button>
+    <button role="tab" id="t-sources" aria-selected="false">Sources</button>
+  </nav>
+</header>
+<main>
+<section id="feed" role="tabpanel" aria-label="Feed"><div class="card plain"><div class="in"><h2>Gathering…</h2><p id="loadmsg">Pulling from public sources.</p></div></div></section>
+
+<section id="filtered" role="tabpanel" hidden><div class="pane">
+  <h2>Filtered out</h2>
+  <p class="lede">Screened for outrage, clickbait and politics. If good things land here, lower the strictness.</p>
+  <div class="ctl"><label for="strict2">Filter strictness <span id="strict2v"></span></label><input type="range" id="strict2" min="0" max="1" step="0.05"></div>
+  <div id="flist"></div>
+</div></section>
+
+<section id="learned" role="tabpanel" hidden><div class="pane">
+  <h2>What it has learned</h2>
+  <p class="lede">Everything the ranking uses. All of it editable.</p>
+  <div class="stats" id="stats"></div>
+  <h3>Dials</h3>
+  <div class="ctl"><label for="explore">Exploration <span id="explorev"></span></label><input type="range" id="explore" min="0" max="1" step="0.05"><small>How often it tries areas you haven't shown interest in.</small></div>
+  <div class="ctl"><label for="strict">Filter strictness <span id="strictv"></span></label><input type="range" id="strict" min="0" max="1" step="0.05"><small>How hard it screens out clickbait, promos and outrage.</small></div>
+  <div class="ctl"><label for="budget">Cards per session <span id="budgetv"></span></label><input type="range" id="budget" min="10" max="100" step="5"><small>The feed ends on purpose.</small></div>
+  <h3>Interest by area</h3>
+  <div class="key"><span><i style="background:var(--ink)"></i>Long-term</span><span><i style="background:var(--acc)"></i>This session</span></div>
+  <div id="groups"></div>
+  <h3>Specific likes</h3><div class="tags" id="likes"></div>
+  <h3>Specific dislikes</h3><div class="tags" id="dislikes"></div>
+  <h3>Hidden sources</h3><div class="tags" id="hidden"></div>
+  <h3>Start over</h3>
+  <div class="row" style="justify-content:start"><button class="btn alt" id="reset">Reset learning</button><span id="resetq" hidden><button class="btn" id="resetyes">Yes, wipe it</button></span></div>
+</div></section>
+
+<section id="sources" role="tabpanel" hidden><div class="pane">
+  <h2>Sources</h2>
+  <p class="lede" id="lastref"></p>
+  <div class="row" style="justify-content:start"><button class="btn" id="refresh">Refresh now</button></div>
+  <h3>Add a source</h3>
+  <form class="add" id="addf">
+    <select id="addtype" aria-label="Type"><option value="reddit">Subreddit</option><option value="mastodon">Mastodon hashtag</option><option value="lemmy">Lemmy community</option></select>
+    <select id="addgroup" aria-label="Area"></select>
+    <input id="addname" placeholder="e.g. Justrolledintotheshop, woodworking, pics@lemmy.world" autocomplete="off" autocapitalize="off">
+    <button type="submit">Add</button>
+  </form>
+  <h3>Active</h3>
+  <div id="slist"></div>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ================= ranker =================
+const GROUPS = {
+  tech: { label: "Tech & code", color: "#2f5fe0" },
+  making: { label: "Making & tools", color: "#e2771a" },
+  retro: { label: "Retro & games", color: "#7a4fe0" },
+  cars: { label: "Cars & engines", color: "#d8331f" },
+  metal: { label: "Metal & music", color: "#8c1c3a" },
+  places: { label: "Outdoors & places", color: "#13897a" },
+  ideas: { label: "Science & oddities", color: "#b8860b" },
+  humor: { label: "Memes & humor", color: "#d6347a" },
+  news: { label: "Politics & news", color: "#5d6270" },
+};
+const STOP = new Set("the a an and or of to in on for with from at by is are was were be this that it its as how why what your you our new into over after than just more most first only like their about these those which when will would could can i my me so all not but have has had just get got one out up do does did".split(" "));
+const HL = 21 * 864e5, HS = 40 * 6e4;
+const eff = (r, now, h) => (r ? r[0] * Math.pow(0.5, (now - r[1]) / h) : 0);
+function feats(it) {
+  if (it._f) return it._f;
+  const f = { ["g:" + it.g]: 1, ["s:" + it.src]: 0.7 };
+  for (const t of it.tags || []) f["t:" + t] = 0.6;
+  for (const w of (it.title.toLowerCase().match(/[a-z0-9']+/g) || []).filter((w) => w.length >= 4 && !STOP.has(w)).slice(0, 6)) f["w:" + w] = 0.15;
+  f["k:" + it.kind] = 0.3;
+  Object.defineProperty(it, "_f", { value: f, enumerable: false });
+  return f;
+}
+const blank = () => ({ v: 1, long: {}, short: {}, n: {}, seen: [], hidden: [], ev: [], settings: { explore: 0.5, strict: 0.7, budget: 40 }, onboarded: false });
+function learn(st, it, r, now) {
+  const f = feats(it);
+  for (const k in f) { st.long[k] = [eff(st.long[k], now, HL) + 0.25 * r * f[k], now]; st.short[k] = [eff(st.short[k], now, HS) + r * f[k], now]; }
+  st.ev.push([it.id, Math.round(r * 100) / 100, now]); if (st.ev.length > 400) st.ev.splice(0, st.ev.length - 400);
+}
+function markSeen(st, it) { if (!st.seen.includes(it.id)) st.seen.push(it.id); if (st.seen.length > 5000) st.seen.splice(0, st.seen.length - 5000); st.n[it.g] = (st.n[it.g] || 0) + 1; }
+function prune(st, now) {
+  for (const [key, h, keep] of [["long", HL, 500], ["short", HS, 150]]) {
+    const e = Object.entries(st[key]).map(([k, r]) => [k, eff(r, now, h)]).filter(([, v]) => Math.abs(v) > 0.01).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    st[key] = Object.fromEntries(e.slice(0, keep).map(([k, v]) => [k, [Math.round(v * 1000) / 1000, now]]));
+  }
+}
+function screen(it, strict) {
+  const rs = [];
+  if (it.rage * strict > 0.42) rs.push(it.g === "news" ? "Politics / outrage" : "Outrage framing");
+  if (it.bait * strict > 0.5) rs.push("Clickbait / promo");
+  return rs;
+}
+const label = (k) => { const p = k[0], v = k.slice(2); return p === "g" ? GROUPS[v]?.label || v : p === "w" ? "\u201c" + v + "\u201d" : p === "k" ? v + "s" : v; };
+function score(it, st, o, recent, rng) {
+  const now = o.now, f = feats(it); let L = 0, S = 0, tL = null, tS = null;
+  for (const k in f) { const l = eff(st.long[k], now, HL) * f[k], s = eff(st.short[k], now, HS) * f[k]; L += l; S += s; if (!tL || l > tL[1]) tL = [k, l]; if (!tS || s > tS[1]) tS = [k, s]; }
+  const fresh = Math.exp(-Math.max(0, now - it.ts) / 36e5 / 48);
+  const unc = 1 / Math.sqrt(1 + (st.n[it.g] || 0));
+  let div = 0;
+  if (recent[0]?.g === it.g) div -= 0.3; if (recent[1]?.g === it.g) div -= 0.15; if (recent[0]?.src === it.src) div -= 0.25;
+  const win = recent.slice(0, 10), share = win.length >= 5 ? win.filter((r) => r.g === it.g).length / win.length : 0;
+  if (share > 0.4) div -= 1.25 * (share - 0.4);
+  const p = { long: 0.55 * Math.tanh(L / 2), short: 0.4 * Math.tanh(S / 1.5), quality: 0.3 * (it.q - 0.5), fresh: 0.12 * fresh,
+    pop: 0.05 * it.pop, explore: o.explore * unc * (0.2 + 0.8 * rng()), pen: -o.strict * (0.8 * it.rage + 0.5 * it.bait), div };
+  let total = 0; for (const k in p) total += p[k];
+  return { total, p, tL, tS, gL: eff(st.long["g:" + it.g], now, HL) };
+}
+function why(sc, it) {
+  const p = sc.p;
+  if (p.explore > Math.max(p.long, p.short, 0.12) && sc.gL < 0.3) return "Exploring \u2014 you haven\u2019t seen much " + GROUPS[it.g].label.toLowerCase() + " yet";
+  if (p.short > 0.12 && p.short >= p.long * 0.8 && sc.tS) return "You\u2019re on a " + label(sc.tS[0]) + " streak right now";
+  if (p.long > 0.1 && sc.tL) return "Fits your interest in " + label(sc.tL[0]);
+  if (p.quality > 0.06) return "High-substance pick";
+  return "New from " + it.src;
+}
+function pickNext(items, st, o, recent) {
+  let best = null;
+  for (const it of items) {
+    if (st.seen.includes(it.id) || st.hidden.includes(it.src) || o.skip.has(it.id)) continue;
+    if (o.strict > 0 && screen(it, o.strict).length && !o.allow.has(it.id)) continue;
+    const sc = score(it, st, o, recent, Math.random);
+    if (!best || sc.total > best.sc.total) best = { it, sc };
+  }
+  return best && { item: best.it, why: why(best.sc, best.it) };
+}
+
+// ================= sources =================
+const DEFAULT_SOURCES = [
+  ...[["Justrolledintotheshop", "cars"], ["projectcar", "cars"], ["carporn", "cars"], ["Autos", "cars"],
+    ["woodworking", "making"], ["MachinePorn", "making"], ["oddlysatisfying", "making"], ["analog", "making"], ["modeltrains", "making"],
+    ["EarthPorn", "places"], ["PacificNorthwest", "places"], ["CampingandHiking", "places"],
+    ["Metal", "metal"], ["Guitar", "metal"], ["vinyl", "metal"],
+    ["retrobattlestations", "retro"], ["tolkienfans", "ideas"], ["Damnthatsinteresting", "ideas"]].map(([n, g]) => ({ type: "reddit", name: n, g, on: true })),
+  ...[["photography", "making"], ["woodworking", "making"], ["modeltrains", "making"], ["carsofmastodon", "cars"], ["hiking", "places"], ["pnw", "places"], ["retrocomputing", "retro"]].map(([n, g]) => ({ type: "mastodon", name: n, g, on: true })),
+  { type: "lemmy", name: "All (top today)", g: "humor", on: true },
+  { type: "bluesky", name: "Discover", g: "humor", on: true },
+  { type: "hn", name: "Front page", g: "tech", on: true },
+  { type: "wiki", name: "Random articles", g: "ideas", on: true },
+  { type: "apod", name: "Astronomy Picture of the Day", g: "ideas", on: true },
+];
+const KW = [
+  ["news", /\b(trump|biden|harris|vance|maga|gop|democrat|republican|congress|senate|election|ice raids?|tariffs?|musk|fascis\w*|billionaires?|gaza|israel|ukraine|putin|netanyahu|epstein|supreme court|governor|immigra\w*|deport\w*|protest\w*|police|cops?|war|genocide|left-?wing|right-?wing|woke)\b/i],
+  ["cars", /\b(cars?|engines?|v8|v6|turbo|truck|jeep|porsche|bmw|honda|toyota|ford|chevy|mechanic|brakes?|transmission|exhaust|miata|wrx|diesel|rust ?bucket|garage)\b/i],
+  ["making", /\b(trains?|railroad|locomotive|lionel|model layout|woodwork\w*|cnc|3d print\w*|weld\w*|solder\w*|teardown|lathe|workshop|tools?|jig|joinery|camera|lens|film photo\w*|35mm)\b/i],
+  ["metal", /\b(metal|guitar|riff|album|band|metallica|slayer|drummer|vinyl|record player|turntable)\b/i],
+  ["places", /\b(hik\w*|trail|mountains?|summit|national park|camp\w*|forest|cascades|rainier|olympic|washington|seattle|pnw|lake|waterfall)\b/i],
+  ["retro", /\b(c64|commodore|amiga|ms-dos|dos|retro|arcade|nintendo|atari|crt|apple ii|vintage computer)\b/i],
+  ["tech", /\b(ai|llm|software|programming|linux|rust|javascript|python|apple|iphone|security|open source|github|database)\b/i],
+  ["humor", /\b(meme|lol|lmao|funny)\b/i],
+];
+const BAIT = /(you won'?t believe|shocking|insane|destroys|slams|wait for (it|the end)|watch what happens|this is why|nobody (is )?talking|ratio|!!+|\bgiveaway\b|\bsale\b|\bdiscount\b|\bsponsored\b|subscribe)/i;
+const RAGE = /\b(disgust\w*|outrag\w*|furious|idiots?|stupid|evil|morons?|fuck\w*|shit\w*|hate|corrupt|traitor|nazis?|scum)\b/i;
+const PRIOR = { reddit: 0.55, mastodon: 0.55, lemmy: 0.45, bluesky: 0.45, hn: 0.62, wiki: 0.68, apod: 0.8 };
+
+function grade(it, srcGroup, mixed) {
+  const text = it.title + " " + (it.sum || "");
+  if (mixed) { it.g = srcGroup; for (const [g, re] of KW) if (re.test(text)) { it.g = g; break; } }
+  else { it.g = srcGroup; if (KW[0][1].test(text)) it.g = "news"; }
+  const caps = (it.title.match(/\b[A-Z]{3,}\b/g) || []).length, words = it.title.split(/\s+/).length;
+  it.bait = Math.min(1, (BAIT.test(text) ? 0.7 : 0) + (words > 3 && caps / words > 0.4 ? 0.5 : 0));
+  it.rage = Math.min(1, (RAGE.test(text) ? 0.5 : 0) + (it.g === "news" ? 0.7 : 0));
+  it.pop = it.pts ? Math.min(1, Math.log10(1 + it.pts) / 4) : 0.3;
+  it.q = Math.max(0, Math.min(1, PRIOR[it.type] + (it.media ? 0.08 : 0) + 0.12 * it.pop - (it.title.length < 15 && !it.media ? 0.2 : 0) - it.bait * 0.3));
+  return it;
+}
+const ytId = (u) => { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); return m && m[1]; };
+const https = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : null);
+const strip = (html) => { const d = new DOMParser().parseFromString(html || "", "text/html"); d.querySelectorAll("br,p").forEach((e) => e.append(" ")); return (d.body.textContent || "").replace(/\s+/g, " ").trim(); };
+const tidy = (s) => (s || "").replace(/(^|\s)#\w+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
+const linkMedia = (url, thumb) => { const y = ytId(url); return y ? { type: "yt", id: y, poster: thumb } : /\.(mp4|webm)(\?|$)/i.test(url || "") ? { type: "video", url } : /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url || "") ? { type: "image", url } : thumb ? { type: "thumb", url: thumb } : null; };
+const mk = (o) => Object.assign({ tags: [], sum: "", pts: 0, com: 0 }, o);
+async function j(url) { const r = await fetch(url, { headers: { Accept: "application/json" } }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+
+const FETCH = {
+  async reddit(list) {
+    const out = [], byName = Object.fromEntries(list.map((s) => [s.name.toLowerCase(), s]));
+    const chunks = []; for (let i = 0; i < list.length; i += 6) chunks.push(list.slice(i, i + 6));
+    for (const c of chunks) {
+      const d = await j(`https://www.reddit.com/r/${c.map((s) => encodeURIComponent(s.name)).join("+")}/top.json?t=day&limit=60&raw_json=1`);
+      for (const { data: p } of d.data.children) {
+        if (p.over_18 || p.stickied || p.removed_by_category) continue;
+        const s = byName[p.subreddit.toLowerCase()]; if (!s) continue;
+        let media = null;
+        const pv = p.preview?.images?.[0]?.source?.url;
+        if (p.is_video && p.media?.reddit_video) media = { type: "hls", url: p.media.reddit_video.hls_url, mp4: p.media.reddit_video.fallback_url, poster: pv };
+        else if (p.is_gallery && p.media_metadata) { const ims = (p.gallery_data?.items || []).map((g) => p.media_metadata[g.media_id]?.s?.u).filter(Boolean); if (ims.length) media = { type: "image", url: ims[0], n: ims.length, all: ims }; }
+        else if (p.post_hint === "image") media = { type: "image", url: p.url };
+        else if (p.preview?.reddit_video_preview) media = { type: "hls", url: p.preview.reddit_video_preview.hls_url, mp4: p.preview.reddit_video_preview.fallback_url, poster: pv };
+        else if (!p.is_self) media = linkMedia(p.url, pv);
+        out.push(grade(mk({ id: "rd_" + p.id, type: "reddit", src: "r/" + p.subreddit, title: p.title, sum: p.is_self ? p.selftext.slice(0, 400) : "",
+          url: "https://www.reddit.com" + p.permalink, ext: p.is_self ? null : https(p.url), ts: p.created_utc * 1000, pts: p.score, com: p.num_comments,
+          kind: media ? (/hls|video|yt/.test(media.type) ? "video" : media.type === "thumb" ? "link" : "image") : "text", media, tags: [p.subreddit.toLowerCase()] }), s.g, false));
+      }
+    }
+    return out;
+  },
+  async mastodon(list) {
+    const out = [];
+    await Promise.all(list.map(async (s) => {
+      const d = await j(`https://mastodon.social/api/v1/timelines/tag/${encodeURIComponent(s.name)}?limit=40`);
+      for (const p of d) {
+        if (p.sensitive || p.reblog) continue;
+        const m = p.media_attachments?.[0];
+        const media = m ? (m.type === "image" ? { type: "image", url: m.url, n: p.media_attachments.length, all: p.media_attachments.filter((a) => a.type === "image").map((a) => a.url) } : /video|gifv/.test(m.type) ? { type: "video", url: m.url, poster: m.preview_url } : null) : p.card ? linkMedia(p.card.url, p.card.image) : null;
+        const text = tidy(strip(p.content));
+        if (!media && text.length < 40) continue;
+        const pts = p.favourites_count + 2 * p.reblogs_count;
+        out.push(grade(mk({ id: "ms_" + p.id, type: "mastodon", src: "#" + s.name, title: text.slice(0, 220) || "(photo)", url: https(p.url) || p.uri,
+          ext: p.card ? https(p.card.url) : null, ts: Date.parse(p.created_at), pts, com: p.replies_count, kind: media ? (media.type === "image" ? "image" : media.type === "thumb" ? "link" : "video") : "text", media, tags: [s.name.toLowerCase(), "@" + p.account.acct] }), s.g, false));
+      }
+    }));
+    return out;
+  },
+  async lemmy(list) {
+    const out = [];
+    await Promise.all(list.map(async (s) => {
+      const q = s.name.startsWith("All") ? "type_=All" : "community_name=" + encodeURIComponent(s.name);
+      const d = await j(`https://lemmy.world/api/v3/post/list?${q}&sort=TopDay&limit=50`);
+      for (const { post: p, community: c, counts } of d.posts) {
+        if (p.nsfw || c.nsfw) continue;
+        const ct = p.url_content_type || "";
+        const media = ct.startsWith("image") ? { type: "image", url: p.url } : ct.startsWith("video") ? { type: "video", url: p.url, poster: p.thumbnail_url } : linkMedia(p.url, p.thumbnail_url);
+        out.push(grade(mk({ id: "lm_" + p.id, type: "lemmy", src: "Lemmy \u00b7 " + c.name, title: p.name, sum: (p.body || p.embed_description || "").slice(0, 400), url: p.ap_id,
+          ext: https(p.url), ts: Date.parse(p.published.endsWith("Z") ? p.published : p.published + "Z"), pts: counts.score, com: counts.comments,
+          kind: media ? (/video|yt/.test(media.type) ? "video" : media.type === "thumb" ? "link" : "image") : "text", media, tags: [c.name.toLowerCase()] }), s.g, true));
+      }
+    }));
+    return out;
+  },
+  async bluesky(list) {
+    const out = [];
+    const d = await j("https://public.api.bsky.app/xrpc/app.bsky.feed.getFeed?feed=at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot&limit=80");
+    const BAD = /porn|sexual|nudity|graphic-media|gore|!no-unauthenticated/;
+    for (const { post: p } of d.feed) {
+      if ([...(p.labels || []), ...(p.author.labels || [])].some((l) => BAD.test(l.val))) continue;
+      let e = p.embed; if (e?.$type === "app.bsky.embed.recordWithMedia#view") e = e.media;
+      let media = null;
+      if (e?.$type === "app.bsky.embed.images#view") media = { type: "image", url: e.images[0].fullsize, n: e.images.length, all: e.images.map((i) => i.fullsize) };
+      else if (e?.$type === "app.bsky.embed.video#view") media = { type: "hls", url: e.playlist, poster: e.thumbnail };
+      else if (e?.$type === "app.bsky.embed.external#view") media = linkMedia(e.external.uri, e.external.thumb);
+      const text = (p.record?.text || "").trim();
+      if (!media && text.length < 60) continue;
+      const rk = p.uri.split("/").pop();
+      out.push(grade(mk({ id: "bs_" + rk, type: "bluesky", src: "Bluesky \u00b7 @" + p.author.handle, title: text.slice(0, 280) || e?.external?.title || "(post)",
+        sum: e?.external?.title && text ? e.external.title : "", url: `https://bsky.app/profile/${p.author.handle}/post/${rk}`, ext: e?.external ? https(e.external.uri) : null,
+        ts: Date.parse(p.record?.createdAt || p.indexedAt), pts: (p.likeCount || 0) + 2 * (p.repostCount || 0), com: p.replyCount || 0,
+        kind: media ? (/hls|yt/.test(media.type) ? "video" : media.type === "thumb" ? "link" : "image") : "text", media }), list[0].g, true));
+    }
+    return out;
+  },
+  async hn(list) {
+    const d = await j("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=40");
+    return d.hits.map((h) => grade(mk({ id: "hn_" + h.objectID, type: "hn", src: "Hacker News", title: h.title, url: `https://news.ycombinator.com/item?id=${h.objectID}`,
+      ext: https(h.url), ts: h.created_at_i * 1000, pts: h.points, com: h.num_comments, kind: ytId(h.url) ? "video" : "text", media: ytId(h.url) ? linkMedia(h.url) : null,
+      sum: h.url ? new URL(h.url).hostname.replace(/^www\./, "") : "Discussion" }), "tech", true));
+  },
+  async wiki(list) {
+    const rs = await Promise.allSettled(Array.from({ length: 8 }, () => j("https://en.wikipedia.org/api/rest_v1/page/random/summary")));
+    return rs.filter((r) => r.status === "fulfilled" && r.value.type === "standard").map(({ value: w }) => grade(mk({ id: "wk_" + w.pageid, type: "wiki", src: "Wikipedia",
+      title: w.title, sum: w.extract, url: w.content_urls?.mobile?.page || w.content_urls?.desktop?.page, ts: Date.now() - 36e5, kind: w.originalimage ? "image" : "text",
+      media: w.originalimage ? { type: "image", url: w.originalimage.source } : null, pts: 0 }), "ideas", true)).filter((it) => it.sum.length > 120 || it.media);
+  },
+  async apod(list) {
+    const d = await j("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=5&thumbs=true");
+    return d.map((a) => { const media = a.media_type === "image" ? { type: "image", url: a.hdurl || a.url } : linkMedia(a.url, a.thumbnail_url);
+      return grade(mk({ id: "ap_" + a.date, type: "apod", src: "NASA APOD", title: a.title, sum: a.explanation, url: `https://apod.nasa.gov/apod/ap${a.date.slice(2).replace(/-/g, "")}.html`,
+        ts: Date.now() - 2 * 36e5, kind: media ? (media.type === "yt" ? "video" : "image") : "text", media, pts: 0 }), "ideas", false); }).filter((it) => it.media);
+  },
+};
+
+// ================= state & storage =================
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let st = Object.assign(blank(), ld("rv_state", {})); st.settings = Object.assign(blank().settings, st.settings);
+let sources = ld("rv_sources", null) || DEFAULT_SOURCES.map((s) => ({ ...s }));
+let items = ld("rv_items", []), health = ld("rv_health", {}), lastRef = ld("rv_last", 0);
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { prune(st, Date.now()); sv("rv_state", st); }, 800); };
+const session = { start: Date.now(), queue: [], shown: 0, active: -1, enter: 0, allow: new Set(), extra: 0 };
+
+async function refresh(manual) {
+  const byType = {}; for (const s of sources) if (s.on) (byType[s.type] = byType[s.type] || []).push(s);
+  const got = [];
+  await Promise.all(Object.entries(byType).map(async ([type, list]) => {
+    try { const r = await FETCH[type](list); got.push(...r); health[type] = { ok: true, n: r.length, at: Date.now() }; }
+    catch (e) { health[type] = { ok: false, err: String(e.message || e).slice(0, 80), at: Date.now() }; }
+  }));
+  const seenUrl = new Set(), merged = [];
+  for (const it of [...got, ...items]) {             // newest fetch wins; dedupe by id and outbound link
+    const key = it.ext || it.id; if (seenUrl.has(key) || seenUrl.has(it.id)) continue; seenUrl.add(key); seenUrl.add(it.id); merged.push(it);
+  }
+  const cutoff = Date.now() - 5 * 864e5;
+  items = merged.filter((it) => it.ts > cutoff || !st.seen.includes(it.id)).slice(0, 900);
+  lastRef = Date.now(); sv("rv_items", items); sv("rv_health", health); sv("rv_last", lastRef);
+  renderSide();
+  if (manual) toast(got.length ? `${got.length} items pulled` : "Nothing came back. Check Sources.");
+  return got.length;
+}
+
+// ================= feed UI =================
+const feed = $("feed"); let io = null;
+const KIND = { video: "Video", image: "Picture", link: "Link", text: "Post" };
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
+const ago = (ts) => { const h = (Date.now() - ts) / 36e5; return h < 1 ? "now" : h < 24 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
+const opts = () => ({ explore: st.settings.explore, strict: st.settings.strict, now: Date.now(), allow: session.allow, skip: new Set(session.queue.map((q) => q.item.id)) });
+const recent = () => session.queue.slice().reverse().slice(0, 10).map((q) => ({ g: q.item.g, src: q.item.src }));
+const I = {
+  more: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  less: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>',
+  open: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>',
+};
+
+function mediaHTML(it) {
+  const m = it.media, g = GROUPS[it.g];
+  const img = (u) => https(u) ? `<div class="blur" style="background-image:url('${esc(u).replace(/'/g, "%27")}')"></div><img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : "";
+  if (m && /hls|video/.test(m.type) && https(m.url)) return `<div class="media">${m.poster ? `<div class="blur" style="background-image:url('${esc(m.poster).replace(/'/g, "%27")}')"></div>` : ""}<video playsinline muted loop preload="none" ${https(m.poster) ? `poster="${esc(m.poster)}"` : ""}></video><button class="snd" data-a="snd">Sound off</button></div>`;
+  if (m && m.type === "yt") return `<div class="media">${img(`https://i.ytimg.com/vi/${m.id}/hqdefault.jpg`)}</div>`;
+  if (m && (m.type === "image" || m.type === "thumb") && https(m.url)) return `<div class="media">${img(m.url)}${m.n > 1 ? `<span class="count">1 / ${m.n}</span>` : ""}</div>`;
+  return `<div class="textfield" style="background-color:${g.color}"><div class="big">${esc(it.title)}</div></div>`;
+}
+
+function cardHTML(p, i) {
+  const it = p.item, link = https(it.url) || "#", hasMedia = it.media && https(it.media.url || "x") !== null || it.media?.type === "yt";
+  const meta = [ago(it.ts), it.pts ? it.pts.toLocaleString() + " pts" : "", it.com ? it.com.toLocaleString() + " comments" : ""].filter(Boolean).join(" \u00b7 ");
+  return `<article class="card" data-i="${i}">${mediaHTML(it)}
+    <div class="shade" data-a="expand"><div class="src"><b>${esc(it.src)}</b><i>${esc(GROUPS[it.g].label)}</i><span>${esc(meta)}</span></div>
+      ${hasMedia ? `<h2>${esc(it.title)}</h2>` : ""}${it.sum ? `<p>${esc(it.sum)}</p>` : ""}
+      <div class="why">${esc(p.why)}</div></div>
+    <div class="menu" id="m${i}"><button data-a="hide">Hide ${esc(it.src)}</button><button data-a="notnow">Not now</button>${https(it.ext) && it.ext !== it.url ? `<a class="btn" style="display:grid;place-items:center;height:44px;font-size:14px;text-decoration:none" href="${esc(it.ext)}" target="_blank" rel="noopener">Open the link</a>` : ""}</div>
+    <div class="rail">
+      <div><button class="more" data-a="more" aria-pressed="false" aria-label="More like this">${I.more}</button><span>More</span></div>
+      <div><button class="less" data-a="less" aria-pressed="false" aria-label="Less like this">${I.less}</button><span>Less</span></div>
+      <div><a data-a="open" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span>Open</span></div>
+      <div><button data-a="menu" aria-label="More options" aria-expanded="false">${I.dots}</button></div>
+    </div></article>`;
+}
+
+function endHTML(kind) {
+  const mins = Math.max(1, Math.round((Date.now() - session.start) / 6e4));
+  return `<div class="card plain end"><div class="in"><h2>${kind === "empty" ? "You're caught up." : "That's the good stuff for now."}</h2>
+    <p>${kind === "empty" ? "Nothing left that passes the filter. New posts build up through the day." : `${session.shown} cards in about ${mins} min. Stopping here is the point.`}</p>
+    <div class="row">${kind === "empty" ? '<button class="btn" data-a="pull">Check for new posts</button>' : '<button class="btn" data-a="extend">Keep going (15 more)</button>'}<button class="btn alt" data-a="tofiltered">See what was filtered</button></div></div></div>`;
+}
+
+function fill() {
+  const budget = st.settings.budget + session.extra;
+  feed.querySelectorAll(".end").forEach((e) => e.remove());
+  while (session.queue.length < Math.min(budget, session.active + 3)) {
+    const p = pickNext(items, st, opts(), recent());
+    if (!p) { feed.insertAdjacentHTML("beforeend", endHTML("empty")); return; }
+    session.queue.push(p); feed.insertAdjacentHTML("beforeend", cardHTML(p, session.queue.length - 1)); io.observe(feed.lastElementChild);
+  }
+  if (session.queue.length >= budget) feed.insertAdjacentHTML("beforeend", endHTML("budget"));
+}
+function rerankAfter(i) {
+  const keep = Math.max(i, session.active) + 1;
+  feed.querySelectorAll(".card[data-i]").forEach((c) => { if (+c.dataset.i >= keep) { io.unobserve(c); c.remove(); } });
+  session.queue.length = Math.min(session.queue.length, keep); fill();
+}
+const signal = (i, r) => { const p = session.queue[i]; if (p) { learn(st, p.item, r, Date.now()); save(); } };
+function finishDwell() {
+  const i = session.active; if (i < 0 || !session.enter) return;
+  const ms = Date.now() - session.enter; session.enter = 0;
+  const card = feed.querySelector(`.card[data-i="${i}"]`); if (!card || card.dataset.done) return;
+  const vid = card.querySelector("video"), expect = vid && vid.duration ? Math.min(vid.duration * 1000, 30000) : 8000;
+  const frac = ms / expect, r = ms < 1200 ? -0.2 : frac < 0.4 ? 0 : frac < 1.2 ? 0.25 : 0.4;
+  if (r) signal(i, r);
+}
+
+let hlsLib = null;
+async function playIn(card) {
+  const v = card.querySelector("video"); if (!v) { const p = session.queue[+card.dataset.i]; if (p?.item.media?.type === "yt" && !card.querySelector("iframe")) card.querySelector(".media").insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.item.media.id)}?playsinline=1&autoplay=1&mute=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`); return; }
+  const m = session.queue[+card.dataset.i].item.media;
+  if (!v.src && !v._hls) {
+    if (m.type === "hls" && !v.canPlayType("application/vnd.apple.mpegurl")) {
+      try { if (!hlsLib) hlsLib = await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js"; s.onload = () => res(window.Hls); s.onerror = rej; document.head.append(s); }); } catch (e) {}
+      if (hlsLib && hlsLib.isSupported()) { v._hls = new hlsLib(); v._hls.loadSource(m.url); v._hls.attachMedia(v); } else v.src = m.mp4 || m.url;
+    } else v.src = m.url;
+  }
+  v.muted = !soundOn; card.querySelector(".snd").textContent = soundOn ? "Sound on" : "Sound off";
+  v.play().catch(() => {});
+}
+function stopIn(card) { if (!card) return; const v = card.querySelector("video"); if (v) v.pause(); card.querySelector("iframe")?.remove(); }
+let soundOn = false;
+
+function onActive(i) {
+  if (i === session.active) return;
+  finishDwell(); stopIn(feed.querySelector(`.card[data-i="${session.active}"]`));
+  session.active = i; session.enter = Date.now();
+  const card = feed.querySelector(`.card[data-i="${i}"]`), p = session.queue[i];
+  if (p && !st.seen.includes(p.item.id)) { markSeen(st, p.item); session.shown++; save(); }
+  if (card) playIn(card);
+  fill();
+}
+function startFeed() {
+  if (io) io.disconnect();
+  feed.innerHTML = ""; Object.assign(session, { queue: [], active: -1, shown: 0, start: Date.now(), extra: 0 });
+  io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && e.target.dataset.i) onActive(+e.target.dataset.i); }, { root: feed, threshold: 0.65 });
+  if (!st.onboarded) { feed.innerHTML = onboardHTML(); return; }
+  fill(); feed.scrollTop = 0;
+}
+function onboardHTML() {
+  return `<div class="card plain"><div class="in"><h2>What should it start with?</h2><p>Pick a few. It learns the rest from how you scroll, and still tries other things now and then.</p>
+    <div class="chips" id="chips">${Object.entries(GROUPS).filter(([g]) => g !== "news").map(([g, v]) => `<button data-g="${g}" data-c="${v.color}" aria-pressed="false">${esc(v.label)}</button>`).join("")}</div>
+    <div class="row"><button class="btn" data-a="go">Start</button></div></div></div>`;
+}
+
+feed.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a],[data-g]"); if (!b) return;
+  if (b.dataset.g) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); b.style.background = on ? b.dataset.c : ""; return; }
+  const a = b.dataset.a, card = b.closest(".card"), i = card?.dataset.i != null ? +card.dataset.i : -1;
+  if (a === "go") { const now = Date.now(); document.querySelectorAll("#chips [aria-pressed=true]").forEach((c) => (st.long["g:" + c.dataset.g] = [1.2, now])); st.onboarded = true; save(); startFeed(); return; }
+  if (a === "extend") { session.extra += 15; fill(); return; }
+  if (a === "pull") { b.textContent = "Checking…"; await refresh(true); startFeed(); return; }
+  if (a === "tofiltered") { show("filtered"); return; }
+  if (i < 0) return;
+  if (a === "snd") { soundOn = !soundOn; const v = card.querySelector("video"); v.muted = !soundOn; b.textContent = soundOn ? "Sound on" : "Sound off"; if (soundOn) v.play().catch(() => {}); return; }
+  if (a === "expand") { card.classList.toggle("full"); return; }
+  if (a === "more" || a === "less") {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    card.querySelectorAll(".more,.less").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    if (!on) return;
+    b.setAttribute("aria-pressed", "true"); card.dataset.done = 1;
+    signal(i, a === "more" ? 1.5 : Date.now() - session.enter > 8000 ? -2.2 : -1.5);   // a "less" after a long look = regret
+    toast(a === "more" ? "More like this" : "Less like this"); rerankAfter(i);
+    if (a === "less") setTimeout(() => (feed.querySelector(`.card[data-i="${i + 1}"]`) || feed.querySelector(".end"))?.scrollIntoView({ behavior: "smooth" }), 250);
+  } else if (a === "open") { signal(i, 1); card.dataset.done = 1; rerankAfter(i); }
+  else if (a === "menu") { const m = $("m" + i), on = !m.classList.contains("on"); m.classList.toggle("on", on); b.setAttribute("aria-expanded", on); }
+  else if (a === "hide") { const src = session.queue[i].item.src; if (!st.hidden.includes(src)) st.hidden.push(src); save(); toast("Hidden: " + src); rerankAfter(i); renderSide(); }
+  else if (a === "notnow") { const p = session.queue[i]; learn(st, p.item, -0.4, Date.now()); for (const k in feats(p.item)) if (st.short[k]) st.short[k][0] -= 0.6; save(); toast("Backing off for now"); rerankAfter(i); }
+});
+document.addEventListener("visibilitychange", () => {
+  const card = feed.querySelector(`.card[data-i="${session.active}"]`);
+  if (document.hidden) { finishDwell(); stopIn(card); } else if (session.active >= 0 && !$("feed").hidden) { session.enter = Date.now(); if (card) playIn(card); }
+});
+
+// ================= tabs & side panels =================
+const TABS = ["feed", "filtered", "learned", "sources"];
+function show(t) {
+  for (const x of TABS) { $(x).hidden = x !== t; $("t-" + x).setAttribute("aria-selected", x === t); }
+  const card = feed.querySelector(`.card[data-i="${session.active}"]`);
+  if (t !== "feed") { finishDwell(); stopIn(card); renderSide(); } else if (session.active >= 0) { session.enter = Date.now(); if (card) playIn(card); }
+}
+TABS.forEach((t) => $("t-" + t).addEventListener("click", () => show(t)));
+$("addgroup").innerHTML = Object.entries(GROUPS).map(([g, v]) => `<option value="${g}">${esc(v.label)}</option>`).join("");
+
+const TYPE_LABEL = { reddit: "Reddit", mastodon: "Mastodon", lemmy: "Lemmy", bluesky: "Bluesky", hn: "Hacker News", wiki: "Wikipedia", apod: "NASA" };
+function renderSide() {
+  const now = Date.now(), f = items.filter((it) => !st.hidden.includes(it.src) && !st.seen.includes(it.id)).map((it) => ({ it, rs: screen(it, st.settings.strict) })).filter((x) => x.rs.length);
+  $("fcount").textContent = f.length ? " " + f.length : "";
+  $("flist").innerHTML = f.slice(0, 150).map(({ it, rs }) => `<div class="fi"><div class="rs">${rs.map((r) => `<span class="r">${esc(r)}</span>`).join("")}</div><div class="t">${esc(it.title.slice(0, 200))}</div><div class="s">${esc(it.src)}</div>${session.allow.has(it.id) ? "<div class='s'>Allowed this session</div>" : `<button data-id="${esc(it.id)}">Show it anyway</button>`}</div>`).join("") || "<p class='lede'>Nothing filtered at this strictness.</p>";
+  for (const k of ["explore", "strict", "budget"]) { $(k).value = st.settings[k]; $(k + "v").textContent = k === "budget" ? st.settings[k] : Math.round(st.settings[k] * 100) + "%"; }
+  $("strict2").value = st.settings.strict; $("strict2v").textContent = Math.round(st.settings.strict * 100) + "%";
+  $("stats").innerHTML = [[st.seen.length, "seen"], [st.ev.filter((e) => e[1] >= 1).length, "strong likes"], [items.length, "in the pool"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+  const gw = Object.keys(GROUPS).map((g) => ({ label: GROUPS[g].label, long: eff(st.long["g:" + g], now, HL), short: eff(st.short["g:" + g], now, HS) }));
+  const mx = Math.max(1, ...gw.flatMap((g) => [Math.abs(g.long), Math.abs(g.short)]));
+  const bar = (v, c) => `<div class="bar"><i style="background:${c};width:${Math.min(50, (Math.abs(v) / mx) * 50)}%;${v < 0 ? "left:auto;right:50%" : ""}"></i></div>`;
+  $("groups").innerHTML = gw.map((g) => `<div class="gb"><span>${esc(g.label)}</span><div class="bars">${bar(g.long, "var(--ink)")}${bar(g.short, "var(--acc)")}</div></div>`).join("");
+  const ent = Object.keys(st.long).filter((k) => k[0] !== "g").map((k) => ({ k, v: eff(st.long[k], now, HL) })).sort((a, b) => b.v - a.v);
+  const tag = (e) => `<span class="tag">${esc(label(e.k))}<button data-k="${esc(e.k)}" aria-label="Forget">\u00d7</button></span>`;
+  $("likes").innerHTML = ent.filter((e) => e.v > 0.05).slice(0, 16).map(tag).join("") || "<span class='lede'>Nothing yet.</span>";
+  $("dislikes").innerHTML = ent.filter((e) => e.v < -0.05).reverse().slice(0, 10).map(tag).join("") || "<span class='lede'>None yet.</span>";
+  $("hidden").innerHTML = st.hidden.map((s) => `<span class="tag">${esc(s)}<button data-src="${esc(s)}" aria-label="Unhide">\u00d7</button></span>`).join("") || "<span class='lede'>None.</span>";
+  $("lastref").textContent = lastRef ? `Last pulled ${ago(lastRef)} ago \u00b7 ${items.length} items in the pool. It refreshes on open if older than 30 min.` : "Not pulled yet.";
+  $("slist").innerHTML = sources.map((s, i) => { const h = health[s.type];
+    return `<div class="si"><input type="checkbox" data-i="${i}" ${s.on ? "checked" : ""} aria-label="Use ${esc(s.name)}"><div><div><b>${esc(TYPE_LABEL[s.type])}</b> \u00b7 ${esc(s.type === "mastodon" ? "#" + s.name : s.type === "reddit" ? "r/" + s.name : s.name)}</div><div class="s">${esc(GROUPS[s.g].label)} \u00b7 ${h ? (h.ok ? `<span class="ok">working (${h.n} from ${esc(TYPE_LABEL[s.type])})</span>` : `<span class="bad">failed: ${esc(h.err)}</span>`) : "not tried"}</div></div><button data-del="${i}" aria-label="Remove">\u00d7</button></div>`; }).join("");
+}
+$("flist").addEventListener("click", (e) => { const b = e.target.closest("button[data-id]"); if (!b) return; session.allow.add(b.dataset.id); toast("Added to your feed"); renderSide(); if (session.active >= 0) rerankAfter(session.active); });
+for (const k of ["explore", "strict", "budget", "strict2"]) {
+  $(k).addEventListener("input", (e) => { st.settings[k === "strict2" ? "strict" : k] = +e.target.value; save(); renderSide(); });
+  $(k).addEventListener("change", () => { if (session.active >= 0) rerankAfter(session.active); });
+}
+$("learned").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.k) { delete st.long[b.dataset.k]; delete st.short[b.dataset.k]; save(); renderSide(); toast("Forgotten"); }
+  else if (b.dataset.src) { st.hidden = st.hidden.filter((s) => s !== b.dataset.src); save(); renderSide(); }
+  else if (b.id === "reset") $("resetq").hidden = false;
+  else if (b.id === "resetyes") { st = blank(); sv("rv_state", st); $("resetq").hidden = true; startFeed(); renderSide(); show("feed"); toast("Reset"); }
+});
+$("slist").addEventListener("change", (e) => { const i = e.target.dataset.i; if (i != null) { sources[i].on = e.target.checked; sv("rv_sources", sources); } });
+$("slist").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) { sources.splice(+b.dataset.del, 1); sv("rv_sources", sources); renderSide(); } });
+$("addf").addEventListener("submit", (e) => {
+  e.preventDefault(); const name = $("addname").value.trim().replace(/^(r\/|#)/, ""); if (!name) return;
+  sources.push({ type: $("addtype").value, name, g: $("addgroup").value, on: true }); sv("rv_sources", sources); $("addname").value = ""; renderSide(); toast("Added. Tap Refresh now.");
+});
+$("refresh").addEventListener("click", async (e) => { e.target.textContent = "Pulling…"; await refresh(true); e.target.textContent = "Refresh now"; startFeed(); });
+
+// ================= boot =================
+(async () => {
+  renderSide();
+  if (items.length && Date.now() - lastRef < 30 * 6e4) { startFeed(); return; }
+  if (items.length) { startFeed(); refresh(false); return; }    // show cache now, top up in background
+  $("loadmsg").textContent = "Pulling from Reddit, Mastodon, Lemmy, Bluesky, Hacker News, Wikipedia and NASA…";
+  const n = await refresh(false);
+  if (!n) { feed.innerHTML = `<div class="card plain"><div class="in"><h2>Nothing came back.</h2><p>Every source failed. Check your connection, or see Sources for the errors.</p><div class="row"><button class="btn" data-a="pull">Try again</button></div></div></div>`; return; }
+  startFeed();
+})();
+}
+</script>
+</body>
+</html>
