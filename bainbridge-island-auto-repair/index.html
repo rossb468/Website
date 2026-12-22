@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7d858b">
+<title>Bainbridge Island Auto Repair (draft)</title>
+<meta name="description" content="Draft of a new site for Bainbridge Island Auto Repair, 8890 Miller Rd NE.">
+<link rel="preload" href="fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body id="top">
+<p class="draft">Draft for review. The shop’s live site is <a href="https://bainbridgeislandautorepair.com/">bainbridgeislandautorepair.com</a>.</p>
+
+<header>
+  <div class="siding">
+    <a class="sign" href="#top"><b>Bainbridge Island</b><span>Auto Repair</span></a>
+  </div>
+  <div class="awning">
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#keith">Keith</a></li>
+        <li><a href="#doing">Repairs</a></li>
+        <li><a href="#find">Find us</a></li>
+        <li><a href="tel:+12068421067">206-842-1067</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="drive wrap">
+    <h1>What do you drive?</h1>
+    <p class="lead">We’ve been fixing the island’s cars since 1994. German ones are what Keith trained on, but the lifts don’t discriminate.</p>
+    <div class="ask">
+      <div>
+        <label for="make">Your car</label>
+        <input id="make" type="text" placeholder="2004 Volvo wagon" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      </div>
+      <div class="answer">
+        <p id="says" role="status">Tell us, and we’ll tell you if we work on it.</p>
+        <div class="actions">
+          <a class="button" href="tel:+12068421067">Call 206-842-1067</a>
+          <a id="mail" href="mailto:BIAR1226@gmail.com">Email us about your car</a>
+        </div>
+      </div>
+    </div>
+    <div class="makes">
+      <p>Everything we work on, Acura to Yugo. <strong>Red</strong> means it’s a specialty.</p>
+      <ul id="makes"><li>Audi, BMW, Jaguar, Mercedes-Benz, Porsche and Volkswagen are our specialties. We also work on most other foreign and domestic makes.</li></ul>
+    </div>
+  </section>
+
+  <figure class="inside">
+    <img src="images/shop-1800.jpg" srcset="images/shop-900.jpg 900w, images/shop-1800.jpg 1800w" sizes="100vw" width="1800" height="1012" alt="Inside the shop: an older Mercedes sedan on a blue lift with its hood straight up, a gray pickup on the floor, and a white BMW X6 on a red lift with a mechanic standing beneath it.">
+    <figcaption class="wrap">The shop on Miller Road. Old Mercedes on the left, BMW X6 in the air on the right.</figcaption>
+  </figure>
+
+  <section id="keith" class="keith wrap">
+    <img src="images/keith-640.jpg" width="640" height="480" loading="lazy" alt="Keith Mabrey at his desk in the shop office.">
+    <div class="text">
+      <h2>It’s Keith’s shop, and he’s in it</h2>
+      <p>Keith and Gailene Mabrey opened Bainbridge Island Auto Repair in April 1994. Keith is a factory-trained Mercedes-Benz technician with extensive BMW dealership training. He’s still hands-on in the shop, day to day.</p>
+      <blockquote>“I believe people need an honest, trustworthy auto repair shop, a place where customers don’t have to worry about paying for services they don’t need.”</blockquote>
+      <p>We keep a lot of parts on the shelf, import parts especially, so your car isn’t always waiting on a ferry.</p>
+    </div>
+  </section>
+
+  <section id="doing" class="doing">
+    <div class="wrap grid">
+      <div class="intro">
+        <h2>What’s it doing?</h2>
+        <p>You don’t need to know the name of the part. Tell us what you hear, feel or smell, and when it happens.</p>
+      </div>
+      <div>
+        <details open><summary>It won’t start, or only starts sometimes</summary><p>We test the battery, starter, alternator and ignition, then the fuel pump and lines if the car is cranking but not catching.</p></details>
+        <details><summary>It’s running hot</summary><p>Pull over and shut it off, then call us. Driving an overheated engine can ruin it.</p><p>We check the radiator, thermostat, water pump, belts and fans, and look for where the coolant is going.</p></details>
+        <details><summary>The brakes squeal, grind or feel soft</summary><p>If the pedal feels soft or sinks, don’t drive it. Call us.</p><p>We inspect pads, rotors, calipers and brake fluid, and replace what’s worn.</p></details>
+        <details><summary>The check engine light is on</summary><p>We diagnose what set it off, from a misfire to an oil leak. Engine work goes all the way up to a full rebuild.</p></details>
+        <details><summary>It slips, grinds or hesitates changing gear</summary><p>We check the transmission for leaks and wear, then service, repair, rebuild or replace it. Automatics and manuals.</p></details>
+        <details><summary>It wanders, bounces or clunks over bumps</summary><p>That’s usually steering or suspension: shocks, struts, ball joints or tie rods.</p></details>
+        <details><summary>There’s no heat, or no A/C</summary><p>We check refrigerant and look for leaks on the cold side, and the blower motor, thermostat and coolant on the warm side.</p></details>
+        <details><summary>Something electrical is acting up</summary><p>Lights, sensors, wiring and control modules. We trace the fault before replacing anything.</p></details>
+        <details><summary>Nothing. It’s just due</summary><p>Oil and filter, fluids, air filter, belts, tire rotation, battery check, or whatever your manufacturer’s schedule calls for at this mileage.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="terms">
+    <div class="wrap">
+      <h2>Good to know before you come in</h2>
+      <dl>
+        <div><dt>We’ll drive you home</dt><dd>The shuttle is free anywhere on Bainbridge Island.</dd></div>
+        <div><dt>Work is covered for 12 months</dt><dd>Every service comes with a 12-month warranty.</dd></div>
+        <div><dt>AAA members save on labor</dt><dd>We’re a AAA Approved Auto Repair shop. Show your card for 10% off labor, up to $75. It can’t be combined with other offers.</dd></div>
+        <div><dt>First visit</dt><dd><a href="mailto:BIAR1226@gmail.com?subject=Add%20me%20to%20the%20contact%20list">Join our contact list</a> and get 10% off your first service of $500 or more.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="find" class="find wrap">
+    <h2>Look for the red awning</h2>
+    <div class="grid">
+      <figure>
+        <img src="images/front-1600.jpg" srcset="images/front-800.jpg 800w, images/front-1600.jpg 1600w" sizes="(min-width:52rem) 60vw, 100vw" width="1600" height="819" loading="lazy" alt="The front of the shop: gray metal siding, a white Bainbridge Island Auto Repair sign and a long red awning, with a wood-paneled Jeep Wagoneer parked outside.">
+        <figcaption>We’re the gray end of the building. The white end is the body shop next door.</figcaption>
+      </figure>
+      <div class="facts">
+        <a class="phone" href="tel:+12068421067">206-842-1067</a>
+        <address>8890 Miller Rd NE<br>Bainbridge Island, WA 98110<br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=8890+Miller+Rd+NE+Bainbridge+Island+WA+98110">Get directions</a></address>
+        <table>
+          <tr><th scope="row">Monday to Friday</th><td>7:45 to 4:30</td></tr>
+          <tr><th scope="row">Weekends</th><td>Closed</td></tr>
+        </table>
+        <p><a href="mailto:BIAR1226@gmail.com">BIAR1226@gmail.com</a><br><a href="https://www.facebook.com/BainbridgeIs.AutoRepair/">Facebook</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Bainbridge Island Auto Repair. BBB accredited since 1998.</div></footer>
+</body>
+</html>
