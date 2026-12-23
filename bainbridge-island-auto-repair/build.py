@@ -7,7 +7,7 @@ CALL = "tel:+12068421067"
 MAKES = {
 "bmw": dict(name="BMW", photo=("bmw", 672, 672, "A white BMW X6 raised on a red lift in the shop, with a mechanic working underneath."),
   title="BMW repair on Bainbridge Island",
-  lead="Keith has extensive BMW dealership training, and there’s usually no need to take yours off the island to get it looked at.",
+  lead="BMWs are a specialty here, so there’s usually no need to take yours off the island to get it looked at.",
   items=[
   ("3 Series, 5 Series and X5 sixes, about 1999 to 2006", "The cooling system is the weak spot. The expansion tank, water pump and thermostat housing are largely plastic, and they turn brittle with age. Oil leaks from the valve cover and oil filter housing gaskets are common too. On E46 3 Series cars, the rear subframe mounts are worth checking for cracks."),
   ("Sixes from about 2006 to 2013", "These use an electric water pump that can quit with little warning. If the temperature warning comes on, stop. The twin-turbo 335i and 535i are also known for high-pressure fuel pump trouble: long cranking, stumbling and sudden loss of power."),
@@ -17,7 +17,7 @@ MAKES = {
   ], see=["cooling-and-oil-leaks", "check-engine-light", "electrical"]),
 "mercedes-benz": dict(name="Mercedes-Benz", photo=("mercedes", 690, 590, "An older Mercedes-Benz sedan on a blue lift in the shop with its hood standing straight up."),
   title="Mercedes-Benz repair on Bainbridge Island",
-  lead="Keith is a factory-trained Mercedes-Benz technician. Old diesel or late-model SUV, it’s familiar ground.",
+  lead="Old diesel or late-model SUV, Mercedes are a specialty here.",
   items=[
   ("Diesels of the 1970s and ’80s", "The engines outlast nearly everything around them. They need regular valve adjustments, sound glow plugs and fresh rubber fuel hoses. Vacuum leaks cause the odd ones: door locks that won’t lock, harsh shifts, an engine that keeps running after you take the key out."),
   ("Mid-1990s cars", "Engine wiring from about 1993 to 1995 used insulation that crumbles with heat and age. It shows up as rough running and faults that don’t seem related."),
